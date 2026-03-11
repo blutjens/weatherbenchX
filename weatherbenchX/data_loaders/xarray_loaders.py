@@ -349,7 +349,12 @@ class PersistenceFromXarray(XarrayDataLoader):
       raise ValueError(
           'Exact lead times must be specified for persistence data loader.'
       )
-    chunk = self._ds.sel(valid_time=init_times).expand_dims(
+    #chunk = self._ds.sel(valid_time=init_times).expand_dims(
+    #    {'lead_time': lead_times}
+    #)
+    # Using assign_coords instead of expand_dims for compatibility with
+    #   kerchunk for which expand_dims load data into memory
+    chunk = self._ds.sel(valid_time=init_times).assign_coords(
         {'lead_time': lead_times}
     )
     return chunk.rename({'valid_time': 'init_time'})
